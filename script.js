@@ -1,104 +1,83 @@
-// =====================
-// NAV ACTIVE ON SCROLL
-// =====================
-const sections = document.querySelectorAll('section[id]');
-const navLinks = document.querySelectorAll('.nav-link');
-
-window.addEventListener('scroll', () => {
-  let current = '';
-
-  sections.forEach(section => {
-    const sectionTop = section.offsetTop - 300;
-    if (window.scrollY >= sectionTop) {
-      current = section.getAttribute('id');
-    }
-  });
-
-  navLinks.forEach(link => {
-    link.classList.remove('active');
-    if (link.getAttribute('href') === `#${current}`) {
-      link.classList.add('active');
-    }
-  });
-
-  // Scroll-to-top button visibility
-  const scrollTop = document.getElementById('scrollTop');
-  if (window.scrollY > 300) {
-    scrollTop.classList.add('visible');
-  } else {
-    scrollTop.classList.remove('visible');
-  }
-});
-
-// =====================
-// HAMBURGER MENU
-// =====================
+// Mobile menu
 const hamburger = document.getElementById('hamburger');
 const mobileMenu = document.getElementById('mobileMenu');
 
-hamburger.addEventListener('click', () => {
-  hamburger.classList.toggle('open');
-  mobileMenu.classList.toggle('open');
-  // Prevent body scroll when menu is open
-  document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
-});
+function setMenu(open) {
+  hamburger.classList.toggle('open', open);
+  mobileMenu.classList.toggle('open', open);
+  hamburger.setAttribute('aria-expanded', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+hamburger.addEventListener('click', () => setMenu(!mobileMenu.classList.contains('open')));
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 
-// Close menu when a mobile link is clicked
-document.querySelectorAll('.mobile-link').forEach(link => {
-  link.addEventListener('click', () => {
-    hamburger.classList.remove('open');
-    mobileMenu.classList.remove('open');
-    document.body.style.overflow = '';
+// Active menu item and back-to-top button
+const sections = document.querySelectorAll('section[id]');
+const scrollTopButton = document.getElementById('scrollTop');
+
+function onScroll() {
+  let current = '';
+  sections.forEach(s => {
+    if (s.getBoundingClientRect().top < 300) current = s.id;
   });
-});
+  document.querySelectorAll('.nav-link[href^="#"]').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === `#${current}`);
+  });
+  scrollTopButton.classList.toggle('visible', window.scrollY > 300);
+  document.querySelector('.nav').classList.toggle('solid', !document.querySelector('.hero') || window.scrollY > 40);
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+scrollTopButton.addEventListener('click', () => window.scrollTo({ top: 0 }));
 
-// =====================
-// SCROLL TO TOP
-// =====================
-document.getElementById('scrollTop').addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-// =====================
-// LIGHTBOX
-// =====================
+// Enlarged photos (main page only)
 const lightbox = document.getElementById('lightbox');
-const lightboxImg = document.getElementById('lightboxImg');
+let opener = null;
 
-document.querySelectorAll('.lightbox-trigger').forEach(img => {
-  img.addEventListener('click', () => {
-    lightboxImg.src = img.src;
-    lightbox.classList.add('open');
-    document.body.style.overflow = 'hidden';
-  });
-});
-
-lightbox.addEventListener('click', () => {
+function closeLightbox() {
   lightbox.classList.remove('open');
   document.body.style.overflow = '';
-});
-// =====================
-// FADE-IN ON SCROLL
-// =====================
-const fadeEls = document.querySelectorAll('.fade-in');
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry, i) => {
-    if (entry.isIntersecting) {
-      // Stagger delay for siblings
-      const isNoStagger = entry.target.closest('.no-stagger');
-
-if (isNoStagger) {
-  entry.target.style.animationDelay = '0s';
-} else {
-  const siblings = [...entry.target.parentElement.querySelectorAll('.fade-in')];
-  const index = siblings.indexOf(entry.target);
-  entry.target.style.animationDelay = (index * 0.1) + 's';
+  if (opener) opener.focus();
 }
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.1 });
 
-fadeEls.forEach(el => observer.observe(el));
+document.querySelectorAll('.lightbox-trigger').forEach(button => {
+  button.addEventListener('click', () => {
+    opener = button;
+    document.getElementById('lightboxImg').src = button.querySelector('img').src;
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lightbox.querySelector('button').focus();
+  });
+});
+if (lightbox) lightbox.addEventListener('click', closeLightbox);
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  setMenu(false);
+  if (lightbox && lightbox.classList.contains('open')) closeLightbox();
+});
+
+// Duo tabs (duo page only)
+const duoTabs = document.querySelectorAll('.duo-tab');
+
+duoTabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    duoTabs.forEach(other => {
+      const selected = other === tab;
+      const panel = document.getElementById(other.getAttribute('aria-controls'));
+      other.classList.toggle('active', selected);
+      other.setAttribute('aria-selected', selected);
+      panel.hidden = !selected;
+      // Pause the video in the hidden duo
+      if (!selected) {
+        panel.querySelector('iframe').contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+      }
+    });
+  });
+});
+
+// Photo strip arrows
+const strip = document.querySelector('.strip');
+document.querySelectorAll('.strip-buttons button').forEach(b => {
+  b.addEventListener('click', () => strip.scrollBy({ left: b.dataset.dir * strip.clientWidth * 0.8, behavior: 'smooth' }));
+});
