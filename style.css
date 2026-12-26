@@ -196,7 +196,7 @@ body:has(.hero) .nav:not(.solid):not(:has(.hamburger.open)) .hamburger span { ba
   .hero-photo img { object-position: 10% center; }
 }
 
-/* Opening photo: whole picture, mirrored so the pianist is on the right,
+/* Main opening photo: whole picture, mirrored so the pianist is on the right,
    with a soft spotlight on him. Raise .68 to dim the rest more. */
 .hero-photo img { scale: -1 1; }
 .hero-photo::after {
