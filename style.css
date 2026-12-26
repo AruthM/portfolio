@@ -196,29 +196,33 @@ body:has(.hero) .nav:not(.solid):not(:has(.hamburger.open)) .hamburger span { ba
   .hero-photo img { object-position: 10% center; }
 }
 
-/* Main opening photo: whole picture, mirrored so the pianist is on the right,
-   with a soft spotlight on him. Raise .68 to dim the rest more. */
+/* Opening photo: whole picture, mirrored so the pianist is on the right,
+   with a soft spotlight on him. Raise .4 to dim the rest more. */
 .hero-photo img { scale: -1 1; }
 .hero-photo::after {
   background:
-    radial-gradient(ellipse 30% 48% at 77% 74%, transparent 35%, rgb(0 0 0 / .68) 100%),
+    radial-gradient(ellipse 30% 48% at 77% 74%, transparent 35%, rgb(0 0 0 / .4) 100%),
     linear-gradient(90deg, rgb(0 0 0 / .4), transparent 45%);
 }
 @media (max-width: 768px), (max-aspect-ratio: 1/1) {
   .hero-photo::after {
     background:
-      radial-gradient(ellipse 75% 30% at 50% 70%, transparent 40%, rgb(0 0 0 / .68) 100%),
+      radial-gradient(ellipse 75% 30% at 50% 70%, transparent 40%, rgb(0 0 0 / .4) 100%),
       linear-gradient(rgb(0 0 0 / .4), transparent 40%);
   }
 }
 
-/* Wide screens: zoom in so the point between the pianist and the standing
-   person is near the centre. */
-@media (min-width: 769px) and (min-aspect-ratio: 1001/1000) {
-  .hero-photo img { scale: -1.4 1.4; transform-origin: 45.14% 100%; }
+/* Subtle black fade from the top: 70% at the edge, gone by a third of the way down. */
+.hero-photo::after {
+  background:
+    linear-gradient(rgb(0 0 0 / .7), rgb(0 0 0 / .7) 10%, transparent 34%),
+    radial-gradient(ellipse 30% 48% at 77% 74%, transparent 35%, rgb(0 0 0 / .4) 100%),
+    linear-gradient(90deg, rgb(0 0 0 / .4), transparent 45%);
+}
+@media (max-width: 768px), (max-aspect-ratio: 1/1) {
   .hero-photo::after {
     background:
-      radial-gradient(ellipse 30% 50% at 76% 66%, transparent 40%, rgb(0 0 0 / .6) 100%),
-      linear-gradient(90deg, rgb(0 0 0 / .4), transparent 45%);
+      linear-gradient(rgb(0 0 0 / .7), rgb(0 0 0 / .7) 10%, transparent 34%),
+      radial-gradient(ellipse 75% 30% at 50% 70%, transparent 40%, rgb(0 0 0 / .4) 100%);
   }
 }
