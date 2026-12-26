@@ -57,7 +57,7 @@ document.addEventListener('keydown', e => {
   if (lightbox && lightbox.classList.contains('open')) closeLightbox();
 });
 
-// Duo tabs (duo page only)
+// Duo page only
 const duoTabs = document.querySelectorAll('.duo-tab');
 
 duoTabs.forEach(tab => {
